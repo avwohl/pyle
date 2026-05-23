@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyle"
+version = "0.1.0"
+description = "Pure-Python OMF to MZ+LE linker for i386/DOS extender binaries (PMODE/W, DOS/32A)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+authors = [
+    {name = "pyle project"}
+]
+keywords = ["compiler", "linker", "i386", "x86", "dos", "omf", "le", "pmodew", "dos32a", "freedos", "retro"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Code Generators",
+]
+
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/avwohl/pyle"
+Repository = "https://github.com/avwohl/pyle"
+
+[project.scripts]
+pyle = "pyle.pyle:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pyle*"]
+
+[tool.setuptools.package-data]
+pyle = ["*.bin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
