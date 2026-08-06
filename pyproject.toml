@@ -1,9 +1,18 @@
 [build-system]
-requires = ["setuptools>=68.0.0", "wheel"]
+# setuptools>=77 is required, not preferred: `license = "GPL-3.0-or-later"`
+# below is a PEP 639 SPDX expression, and setuptools<77 rejects it with
+# "`project.license` must be valid exactly by one definition". `wheel` is
+# not needed -- setuptools.build_meta has built wheels itself since v70.
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyle"
+# NOT "pyle": that name on PyPI belongs to an unrelated project
+# (aljungberg/pyle, "Use Python for shell one-liners"), which installs a
+# top-level pyle.py -- so a package named `pyle` here would silently
+# shadow or be shadowed by it on sys.path. The import package is renamed
+# to match, so `pip install upyle` and `import upyle` agree.
+name = "upyle"
 version = "0.1.0"
 description = "Pure-Python OMF to MZ+LE linker for i386/DOS extender binaries (PMODE/W, DOS/32A)"
 readme = "README.md"
@@ -37,15 +46,14 @@ Homepage = "https://github.com/avwohl/pyle"
 Repository = "https://github.com/avwohl/pyle"
 
 [project.scripts]
-pyle = "pyle.pyle:main"
+upyle = "upyle.pyle:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["pyle*"]
+include = ["upyle*"]
 
 [tool.setuptools.package-data]
-pyle = ["*.bin"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
+# pmodew_stub.bin -- the PMODE/W extender stub write_le() binds into the
+# MZ+LE output. Without this the wheel ships no stub and the .exe path
+# fails at runtime rather than at build time.
+upyle = ["*.bin"]

@@ -1,4 +1,4 @@
-"""pyle — pure-Python OMF→MZ+LE linker for i386/DOS extender binaries.
+"""upyle — pure-Python OMF→MZ+LE linker for i386/DOS extender binaries.
 
 Takes 32-bit OMF .obj files (from `nasm -f obj`) plus a PMODE/W or
 DOS/32A stub binary and emits an MZ+LE executable that runs on
@@ -11,7 +11,7 @@ build host. Pure Python, no external libs.
 
 Public API:
 
-    from pyle import parse_omf, link, write_le, STUB_DIR
+    from upyle import parse_omf, link, write_le, STUB_DIR
 
     objects = [parse_omf(p) for p in obj_paths]
     image   = link(objects)

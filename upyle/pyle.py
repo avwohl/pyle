@@ -988,7 +988,7 @@ def _last_page_size(text_size: int, data_size: int) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        prog="pyle",
+        prog="upyle",
         description="Python OMF→MZ+LE linker (replaces wlink for our use).",
     )
     ap.add_argument(
