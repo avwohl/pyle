@@ -644,6 +644,7 @@ def write_le(
     out_path: Path,
     *,
     explicit_stack_object: bool = False,
+    stack_size: int = 0x40000,
 ) -> None:
     """Emit the MZ+LE binary at `out_path`.
 
@@ -658,6 +659,17 @@ def write_le(
     auto-allocates from `stack_size` at LE+0xAC; DOS/32A doesn't, and
     crashes during init if the stack object is unspecified or vsize=0.
     Set this True when bundling under DOS/32A.
+
+    `stack_size` is written to LE+0xAC and is what the extender
+    allocates for the client (and, with `explicit_stack_object`, how
+    much runway BSS gains). It defaults to 256 KB rather than wlink's
+    64 KB because a runtime with a recursive parser needs the room:
+    freedos_micro_python ran a MicroPython whose own stack-overflow
+    guard was set to 768 KB against a 64 KB stack, so the guard never
+    tripped and deep parses ran off the end and corrupted memory
+    beyond it — silently, and differently on each rebuild.
+
+    A caller that sets its own guard must keep it BELOW this value.
     """
     if entry_symbol not in image.symbols:
         raise ValueError(f"entry symbol {entry_symbol!r} undefined")
@@ -741,7 +753,7 @@ def write_le(
     # but page_idx=0 also works since npg=0).
     # When explicit_stack_object is set, bump bss_virt_size so DOS/32A
     # can use it as the stack — see write_le docstring.
-    STACK_RUNWAY = 0x10000  # 64 KB, matches LE+0xAC stack_size
+    STACK_RUNWAY = stack_size  # must match LE+0xAC below
     bss_virt_size = bss_size + STACK_RUNWAY if explicit_stack_object else bss_size
     obj_table += struct.pack(
         "<IIIIIi",
@@ -916,8 +928,9 @@ def write_le(
     # 32-bit stack for the round-trip — corrupt memory. Empirically
     # confirmed against an early pyle build that printed bytes from the
     # PSP (DOS state at conventional-memory low addresses) instead of
-    # the program's data segment. Match wlink's default of 64 KB.
-    struct.pack_into("<I", le_hdr, 0xAC, 0x10000)     # stack size
+    # the program's data segment. Caller-controlled; see the
+    # `stack_size` argument on write_le.
+    struct.pack_into("<I", le_hdr, 0xAC, stack_size)  # stack size
     # bytes 0xB0..0xC0 are reserved — leave 0.
 
     # Pad pre_data → data_pages_off with zeros.
