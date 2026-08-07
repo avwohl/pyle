@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 # shadow or be shadowed by it on sys.path. The import package is renamed
 # to match, so `pip install upyle` and `import upyle` agree.
 name = "upyle"
-version = "0.1.1"
+version = "0.1.2"
 description = "Pure-Python OMF to MZ+LE linker for i386/DOS extender binaries (PMODE/W, DOS/32A)"
 readme = "README.md"
 requires-python = ">=3.10"

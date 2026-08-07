@@ -881,9 +881,28 @@ def write_le(
     struct.pack_into("<I", le_hdr, 24, LE_OBJ_TEXT)   # init obj cs
     struct.pack_into("<I", le_hdr, 28, entry_off)     # eip (offset within text obj)
     if explicit_stack_object:
-        # DOS/32A: point at BSS object, ESP = top of bss virt area.
+        # DOS/32A: point at BSS object, ESP = top of bss virt area,
+        # ALIGNED DOWN to 16 bytes.
+        #
+        # The alignment is not cosmetic. bss_virt_size is whatever the
+        # BSS happens to add up to plus the runway, so it is usually an
+        # odd number -- 0x187ffb for freedos_micro_python. Starting ESP
+        # there makes every stack frame, and every local within it,
+        # misaligned.
+        #
+        # x86 does not care for ordinary loads and stores, so C code
+        # looks fine. A runtime that tags pointers does care.
+        # MicroPython encodes a small int as (n << 1) | 1 and requires
+        # object pointers to be 4-byte aligned, so with an odd stack
+        # the address of a stack-allocated object reads back as a small
+        # int. `2 in [1, 2, 3]` raised
+        # "TypeError: 'int' object isn't an iterator" -- the iterator
+        # buffer py/runtime.c allocates on the stack had its low bits
+        # set, so mp_getiter's return value decoded as an int. Under
+        # PMODE/W the extender picks ESP itself and happens to align
+        # it, which is why only the DOS/32A build was affected.
         struct.pack_into("<I", le_hdr, 32, LE_OBJ_BSS)
-        struct.pack_into("<I", le_hdr, 36, bss_virt_size)
+        struct.pack_into("<I", le_hdr, 36, bss_virt_size & ~0xF)
     else:
         # PMODE/W: 0 = auto-allocate from stack_size at LE+0xAC.
         struct.pack_into("<I", le_hdr, 32, 0)
