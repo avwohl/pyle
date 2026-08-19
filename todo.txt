@@ -1,0 +1,20 @@
+2026-08-19 - two leftovers from the pyle -> upyle rename are still on disk,
+and because both are gitignored they are invisible to git status.
+
+    pyle.egg-info/    PKG-INFO says Name: pyle, Version: 0.1.0
+    pyle/             nothing left in it but a stale __pycache__
+
+The egg-info is the harmful one.  It makes importlib.metadata and pip report
+that a distribution called "pyle" 0.1.0 is installed, which silently
+satisfies ../ucpp386's mistaken "pyle>=0.1.0" requirement and hides a real
+bug there - see ../ucpp386/todo.txt.  The import itself still fails, since
+there is no package left to import, so the symptom shows up as a confusing
+ModuleNotFoundError long after the resolver said everything was fine.
+
+Nothing here is tracked (.gitignore covers *.egg-info/ and __pycache__/), so
+this is a local cleanup, not a commit:
+
+    rm -rf pyle.egg-info pyle
+
+Worth doing on every machine that had a checkout from before the rename.
+The real package, upyle/, is correct and unaffected.
